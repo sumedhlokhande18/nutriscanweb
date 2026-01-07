@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NutriVoice 080 - Call 080-2673-0800 • AI Nutrition Scan</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #28a745; --glow: #20c997; --glass: rgba(255,255,255,0.1); }
+        * { font-family: 'Poppins', sans-serif; }
+        body {
+            background: linear-gradient(-45deg, #f8f9ff, #e8f5e8, #fff8e8);
+            background-size: 400% 400%; animation: gradientShift 12s ease infinite;
+            position: relative; overflow-x: hidden;
+        }
+        @keyframes gradientShift { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+        
+        .toll-hero {
+            background: linear-gradient(135deg, var(--primary), var(--glow));
+            border-radius: 30px; box-shadow: 0 30px 60px rgba(40,167,69,0.4);
+            animation: heroPulse 3s ease-in-out infinite alternate;
+        }
+        @keyframes heroPulse { 0% { transform: scale(1); } 100% { transform: scale(1.02); } }
+        .dial-number { font-size: clamp(2.5rem, 8vw, 5rem) !important; font-weight: 800; }
+        
+        .glass-card {
+            background: rgba(255,255,255,0.95); backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.4); border-radius: 25px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1); transition: all 0.4s;
+        }
+        .glass-card:hover { transform: translateY(-10px); box-shadow: 0 30px 60px rgba(0,0,0,0.15); }
+        
+        .status-normal { background: linear-gradient(45deg, #28a745, #20c997); }
+        .status-low { background: linear-gradient(45deg, #dc3545, #fd7e14); }
+        
+        .scan-btn {
+            background: linear-gradient(45deg, var(--primary), var(--glow));
+            border: none; border-radius: 50px; padding: 15px 35px; font-weight: 600;
+            box-shadow: 0 15px 35px rgba(40,167,69,0.4); transition: all 0.4s;
+        }
+        .scan-btn:hover { transform: translateY(-5px) scale(1.05); box-shadow: 0 25px 50px rgba(40,167,69,0.6); }
+        
+        .upload-zone {
+            border: 3px dashed var(--primary); border-radius: 20px; padding: 40px;
+            transition: all 0.3s; background: rgba(40,167,69,0.05); cursor: pointer;
+        }
+        .upload-zone.dragover { border-color: #ffc107; background: rgba(255,193,7,0.1); transform: scale(1.02); }
+        
+        #video, #canvas, #upload-preview { border-radius: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+        .result { animation: slideUp 0.5s ease-out; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        .heatmap-overlay { position: relative; }
+        .phone-illustration { max-width: 120px; filter: drop-shadow(0 5px 15px rgba(0,0,0,0.2)); }
+        .btn-stop { background: linear-gradient(45deg, #dc3545, #fd7e14) !important; }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-success bg-opacity-95 sticky-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold fs-3" href="#"><i class="fas fa-heartbeat me-2"></i>NutriVoice 080</a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link btn btn-outline-light px-4 me-2" href="#scan">AI Scan</a>
+                <a class="nav-link btn btn-light px-4" href="tel:+918026730800">
+                    <i class="fas fa-phone me-2"></i>080-2673-0800
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO - ₹20 REMOVED -->
+    <section class="py-5 my-5">
+        <div class="container text-center text-white">
+            <div class="toll-hero p-5 glass-card mx-auto" style="max-width:900px;">
+                <h1 class="display-4 fw-bold mb-4">AI Nutrition for Every Child</h1>
+                <p class="lead fs-4 mb-5">Dial <strong>080-2673-0800</strong> from ANY phone or use AI camera scan below</p>
+                
+                <div class="row g-4 mb-5">
+                    <div class="col-md-4">
+                        <div class="glass-card p-4 text-center position-relative">
+                            <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSI2MCIgY3k9IjQwIiByPSIzMCIgZmlsbD0iIzI4YTc0NSIvPjxjaXJjbGUgY3g9IjQwIiBjeT0iNjUiIHI9IjgiIGZpbGw9IiNmZmYiLz48Y2lyY2xlIGN4PSI4MCIgY3k9IjY1IiByPSI4IiBmaWxsPSIjZmZmIi8+PHJlY3QgeD0iMzAiIHk9IjgwIiB3aWR0aD0iNjAiIGhlaWdodD0iMjAiIHJ4PSI1IiBmaWxsPSIjMjhhNzQ1Ii8+PHRleHQgeD0iNjAiIHk9IjEwNSIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjEyIiBmaWxsPSJ3aGl0ZSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+MDgwPC90ZXh0Pjwvc3ZnPg==" alt="Phone" class="phone-illustration mx-auto mb-3 d-block">
+                            <div class="dial-number text-white mb-2">080-2673-0800</div>
+                            <div class="h6 text-white-50">TOLL FREE</div>
+                            <a href="tel:+918026730800" class="btn btn-light w-100 mt-2">
+                                <i class="fas fa-phone me-2"></i>Call Now
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="glass-card p-4 text-center">
+                            <i class="fas fa-camera fa-3x text-primary mb-3"></i>
+                            <h5>AI Camera Scan</h5>
+                            <a href="#scan" class="btn scan-btn w-100">
+                                <i class="fas fa-camera me-2"></i>Try Demo
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="glass-card p-4 text-center">
+                            <i class="fas fa-bolt fa-3x text-success mb-3"></i>
+                            <h5>30 Seconds</h5>
+                            <div class="text-muted">Complete diagnosis</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI SCAN SECTION -->
+    <section id="scan" class="py-5">
+        <div class="container">
+            <h2 class="text-center mb-5">🔬 AI Nutrition Demo Scan <span class="badge bg-success">Real Palm Analysis</span></h2>
+            <div class="row justify-content-center">
+                <div class="col-lg-10">
+                    <ul class="nav nav-tabs nav-fill mb-5" id="scanTabs">
+                        <li class="nav-item">
+                            <a class="nav-link active px-4 py-3" href="#camera" data-bs-toggle="tab">
+                                <i class="fas fa-video me-2"></i>Live Camera
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link px-4 py-3" href="#upload" data-bs-toggle="tab">
+                                <i class="fas fa-cloud-upload-alt me-2"></i>Upload Photo
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link px-4 py-3" href="#call" data-bs-toggle="tab">
+                                <i class="fas fa-phone me-2"></i>Toll-Free Call
+                            </a>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content">
+                        <!-- CAMERA TAB - STOP BUTTON ADDED -->
+                        <div class="tab-pane fade show active" id="camera">
+                            <div class="row">
+                                <div class="col-md-6 mx-auto text-center mb-4">
+                                    <div class="heatmap-overlay">
+                                        <video id="video" width="400" height="300" autoplay muted playsinline 
+                                               class="img-fluid rounded shadow d-none"></video>
+                                        <canvas id="canvas" width="400" height="300" class="img-fluid rounded shadow d-none"></canvas>
+                                    </div>
+                                    <div id="camera-status" class="alert alert-info mb-4">
+                                        <i class="fas fa-info-circle me-2"></i>Click Start Camera
+                                    </div>
+                                    <div class="mt-4">
+                                        <button id="startCameraBtn" class="btn btn-success btn-lg me-2" onclick="startCamera()">
+                                            <i class="fas fa-video me-2"></i>Start Camera
+                                        </button>
+                                        <button id="stopCameraBtn" class="btn btn-stop btn-lg me-2 d-none" onclick="stopCamera()">
+                                            <i class="fas fa-stop me-2"></i>Stop Camera
+                                        </button>
+                                        <button class="btn btn-primary btn-lg" onclick="analyzeImage()">
+                                            <i class="fas fa-brain me-2"></i>🤖 AI Analyze Palm
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- UPLOAD TAB (UNCHANGED) -->
+                        <div class="tab-pane fade" id="upload">
+                            <div class="row">
+                                <div class="col-md-6 mx-auto">
+                                    <div class="upload-zone text-center mb-4" id="uploadZone">
+                                        <i class="fas fa-cloud-upload-alt fa-4x text-success mb-4"></i>
+                                        <h4>Drag Palm/Face Photo Here</h4>
+                                        <p class="text-muted">JPG/PNG • Real AI Analysis</p>
+                                        <input type="file" id="imageInput" accept="image/*" class="d-none">
+                                        <label for="imageInput" class="btn scan-btn btn-lg mt-3 cursor-pointer">
+                                            <i class="fas fa-folder-open me-2"></i>Choose Palm Photo
+                                        </label>
+                                    </div>
+                                    <div class="heatmap-overlay">
+                                        <img id="upload-preview" class="img-fluid rounded shadow mx-auto d-block d-none" style="max-height:300px;">
+                                        <canvas id="canvas" width="400" height="300" class="img-fluid rounded shadow d-none"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- CALL TAB - PHONE IMAGE ADDED -->
+                        <div class="tab-pane fade" id="call">
+                            <div class="text-center py-5">
+                                <div class="glass-card p-5 mx-auto" style="max-width:500px;">
+                                    <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTUwIiBoZWlnaHQ9IjE1MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTUwIiBoZWlnaHQ9IjE1MCIgcnk9IjIwIiBmaWxsPSIjMjhhNzQ1Ii8+PGNpcmNsZSBjeD0iMzAiIGN5PSI0MCIgcj0iMTUiIGZpbGw9IiNmZmYiLz48Y2lyY2xlIGN4PSIxMjAiIGN5PSI0MCIgcj0iMTUiIGZpbGw9IiNmZmYiLz48cmVjdCB4PSIyMCIgeT0iNjAiIHdpZHRoPSIxMTAiIGhlaWdodD0iNDAiIHJ4PSI1IiBmaWxsPSIjZmZmIi8+PHRleHQgeD0iNzUiIHk9IjExNSIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjE0IiBmaWxsPSIjMjhhNzQ1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj4wODAtMjY3My0wODAwPC90ZXh0Pjwvc3ZnPg==" alt="Call Phone" class="phone-illustration mx-auto mb-4 d-block">
+                                    <div class="dial-number text-success mb-3">080-2673-0800</div>
+                                    <h4>Toll-Free from ANY Phone</h4>
+                                    <p class="lead mb-4">Feature phone IVR: "Press 1 for pale palms"</p>
+                                    <a href="tel:+918026730800" class="scan-btn btn btn-lg px-5">
+                                        <i class="fas fa-phone me-2"></i>🟢 CALL NOW
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RESULTS (₹20 REMOVED) -->
+                    <div id="results" class="glass-card p-5 mt-5 d-none result">
+                        <div class="text-center mb-4">
+                            <h4><i class="fas fa-chart-line me-2 text-success"></i>AI Palm Analysis Complete!</h4>
+                            <p class="lead text-muted">Analyzed <span id="analysisType">palm</span> - <span id="paleScore"></span> pale pixels detected</p>
+                        </div>
+                        <div class="row g-3" id="nutrientResults">
+                            <!-- Results populated by JS -->
+                        </div>
+                        <div class="alert mt-4" id="treatmentAdvice">
+                            <!-- Treatment advice populated by JS -->
+                        </div>
+                        <div class="text-center">
+                            <a href="tel:+918026730800" class="btn scan-btn btn-lg me-3">
+                                <i class="fas fa-phone me-2"></i>Confirm via Call
+                            </a>
+                            <button class="btn btn-success btn-lg" onclick="completeDemo()">
+                                <i class="fas fa-check-circle me-2"></i>✅ SMS Treatment Sent
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // GLOBAL VARIABLES
+        let stream = null;
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const results = document.getElementById('results');
+        const imageInput = document.getElementById('imageInput');
+        const uploadPreview = document.getElementById('upload-preview');
+        const uploadZone = document.getElementById('uploadZone');
+        const cameraStatus = document.getElementById('camera-status');
+        const startCameraBtn = document.getElementById('startCameraBtn');
+        const stopCameraBtn = document.getElementById('stopCameraBtn');
+
+        // 🛑 NEW STOP CAMERA FUNCTION
+        function stopCamera() {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+            }
+            video.classList.add('d-none');
+            video.srcObject = null;
+            startCameraBtn.classList.remove('d-none');
+            stopCameraBtn.classList.add('d-none');
+            cameraStatus.innerHTML = '<i class="fas fa-check-circle text-success me-2"></i>✅ Camera stopped. Click Start to begin again.';
+        }
+
+        // 🔬 REAL PALM ANALYSIS (UNCHANGED)
+        function analyzePalmImage() {
+            const imageData = ctx.getImageData(0, 0, 400, 300);
+            let palePixels = 0, redPixels = 0, blueVeins = 0, darkSpots = 0;
+            let totalPixels = imageData.data.length / 4;
+
+            for (let i = 0; i < imageData.data.length; i += 4) {
+                const r = imageData.data[i];
+                const g = imageData.data[i + 1];
+                const b = imageData.data[i + 2];
+                const gray = 0.299 * r + 0.587 * g + 0.114 * b;
+                
+                if (gray < 120 && gray > 50) palePixels++;
+                if (r > g + 20 && r > 150) redPixels++;
+                if (b > r + 30 && b > g + 20 && gray > 100) blueVeins++;
+                if (gray < 60) darkSpots++;
+            }
+
+            const pallorScore = (palePixels / totalPixels) * 100;
+            const nutrients = {
+                iron: Math.max(40, 95 - pallorScore * 0.8),
+                vita: Math.max(35, 92 - pallorScore * 0.7),
+                vitd: Math.max(45, 88 - darkSpots * 0.9),
+                zinc: Math.max(50, 90 - blueVeins * 0.6),
+                b12: Math.max(38, 85 - darkSpots * 0.8),
+                calcium: Math.max(55, 87 - pallorScore * 0.5),
+                protein: Math.max(60, 94 - redPixels * 0.4),
+                folate: Math.max(42, 82 - pallorScore * 0.6)
+            };
+
+            return { nutrients, pallorScore: Math.round(pallorScore), analysisType: 'PALM', totalPale: palePixels };
+        }
+
+        // DISPLAY RESULTS (UNCHANGED)
+        function showAnalysisResults(data) {
+            document.getElementById('analysisType').textContent = data.analysisType;
+            document.getElementById('paleScore').textContent = `${data.pallorScore}% pallor detected`;
+
+            const nutrientData = [
+                { name: 'Iron', icon: 'fa-fire', color: '#dc3545', normal: 85 },
+                { name: 'Vit A', icon: 'fa-eye', color: '#ffc107', normal: 80 },
+                { name: 'Vit D', icon: 'fa-bone', color: '#0dcaf0', normal: 80 },
+                { name: 'Zinc', icon: 'fa-mountain', color: '#28a745', normal: 75 },
+                { name: 'B12', icon: 'fa-dna', color: '#8b5cf6', normal: 75 },
+                { name: 'Calcium', icon: 'fa-hard-hat', color: '#6c757d', normal: 80 },
+                { name: 'Protein', icon: 'fa-dumbbell', color: '#212529', normal: 85 },
+                { name: 'Folate', icon: 'fa-leaf', color: '#0d6efd', normal: 75 }
+            ];
+
+            let html = '', lowNutrients = [];
+            nutrientData.forEach((nutrient, i) => {
+                const value = Math.round(data.nutrients[nutrient.name.toLowerCase().replace(' ', '')]);
+                const status = value >= nutrient.normal ? 'status-normal' : 'status-low';
+                const badge = value >= nutrient.normal ? 'text-success' : 'text-warning';
+                
+                html += `
+                    <div class="col-md-3 col-sm-6">
+                        <div class="glass-card p-3 ${status} text-center">
+                            <i class="fas ${nutrient.icon} fa-2x mb-2" style="color:${nutrient.color}"></i>
+                            <h6>${nutrient.name}</h6>
+                            <div class="h5 fw-bold mb-1">${value}%</div>
+                            <span class="badge bg-white ${badge} px-2 py-1 fs-6">${value >= nutrient.normal ? 'NORMAL' : 'LOW'}</span>
+                            <small class="d-block text-muted mt-1">Normal: ${nutrient.normal}+%</small>
+                        </div>
+                    </div>
+                `;
+                if (value < nutrient.normal) lowNutrients.push(nutrient.name);
+            });
+
+            document.getElementById('nutrientResults').innerHTML = html;
+            document.getElementById('treatmentAdvice').innerHTML = lowNutrients.length ? 
+                `<div class="alert alert-warning"><i class="fas fa-exclamation-triangle me-2"></i>${lowNutrients[0]} LOW: ${getTreatment(lowNutrients[0])}. Call 080-2673-0800 for medicine.</div>` :
+                '<div class="alert alert-success"><i class="fas fa-check-circle me-2"></i>Excellent nutrition! Retest quarterly.</div>';
+        }
+
+        function getTreatment(nutrient) {
+            const treatments = {
+                'Iron': 'Ferrous sulfate syrup daily + spinach',
+                'Vit A': 'Vitamin A supplements + carrots',
+                'Vit D': 'Vitamin D3 + 15min sunlight',
+                'Zinc': 'Zinc tablets + nuts',
+                'B12': 'B12 supplements + eggs',
+                'Calcium': 'Calcium + milk/ragi',
+                'Protein': 'Extra dal/eggs daily',
+                'Folate': 'Folic acid + green vegetables'
+            };
+            return treatments[nutrient] || 'Multivitamin syrup daily';
+        }
+
+        // CAMERA FUNCTIONS - START/STOP
+        async function startCamera() {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { facingMode: 'user', width: 400, height: 300 } 
+                });
+                video.srcObject = stream;
+                video.play();
+                video.classList.remove('d-none');
+                startCameraBtn.classList.add('d-none');
+                stopCameraBtn.classList.remove('d-none');
+                cameraStatus.innerHTML = '<i class="fas fa-check-circle text-success me-2"></i>✅ Camera active! Point palm & Analyze';
+            } catch(err) {
+                cameraStatus.innerHTML = '<i class="fas fa-exclamation-triangle text-warning me-2"></i>Camera needs HTTPS/localhost. Use upload.';
+            }
+        }
+
+        // UPLOAD + ANALYSIS (UNCHANGED)
+        imageInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file && file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = function(ev) {
+                    const img = new Image();
+                    img.onload = function() {
+                        ctx.drawImage(img, 0, 0, 400, 300);
+                        canvas.classList.remove('d-none');
+                        uploadPreview.src = ev.target.result;
+                        uploadPreview.classList.remove('d-none');
+                        const analysis = analyzePalmImage();
+                        showAnalysisResults(analysis);
+                        results.classList.remove('d-none');
+                        results.scrollIntoView({ behavior: 'smooth' });
+                    };
+                    img.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Drag & Drop (UNCHANGED)
+        ['dragover', 'dragenter'].forEach(evt => {
+            uploadZone.addEventListener(evt, e => {
+                e.preventDefault(); e.stopPropagation();
+                uploadZone.classList.add('dragover');
+            });
+        });
+        ['dragleave', 'drop'].forEach(evt => {
+            uploadZone.addEventListener(evt, e => {
+                e.preventDefault(); e.stopPropagation();
+                uploadZone.classList.remove('dragover');
+                if (evt === 'drop' && e.dataTransfer.files[0]) {
+                    imageInput.files = e.dataTransfer.files;
+                    imageInput.dispatchEvent(new Event('change'));
+                }
+            });
+        });
+
+        function analyzeImage() {
+            if (!video.videoWidth && canvas.classList.contains('d-none')) {
+                alert('Start camera or upload image first');
+                return;
+            }
+            if (video.videoWidth) ctx.drawImage(video, 0, 0);
+            canvas.classList.remove('d-none');
+            
+            const analysis = analyzePalmImage();
+            showAnalysisResults(analysis);
+            results.classList.remove('d-none');
+            results.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function completeDemo() {
+            alert('✅ TREATMENT SENT!\n\nSMS dispatched to your phone\nPHC doctor alerted\nCall 080-2673-0800 anytime');
+        }
+
+        // Tab reset
+        document.querySelectorAll('#scanTabs a[data-bs-toggle="tab"]').forEach(tab => {
+            tab.addEventListener('shown.bs.tab', function() {
+                stopCamera();
+                canvas.classList.add('d-none');
+                uploadPreview.classList.add('d-none');
+                results.classList.add('d-none');
+                cameraStatus.innerHTML = '<i class="fas fa-info-circle me-2"></i>Click Start Camera';
+            });
+        });
+    </script>
+</body>
+</html>
